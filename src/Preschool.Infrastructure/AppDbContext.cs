@@ -1,0 +1,95 @@
+using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
+using Preschool.Core.Common;
+using Preschool.Core.Entities;
+
+namespace Preschool.Infrastructure.Data;
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<Student> Students => Set<Student>();
+    public DbSet<Guardian> Guardians => Set<Guardian>();
+    public DbSet<Staff> Staff => Set<Staff>();
+    public DbSet<Classroom> Classrooms => Set<Classroom>();
+    public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<AcademicYear> AcademicYears => Set<AcademicYear>();
+    public DbSet<Grade> Grades => Set<Grade>();
+    public DbSet<Attendance> Attendances => Set<Attendance>();
+    public DbSet<Certificate> Certificates => Set<Certificate>();
+    public DbSet<Supply> Supplies => Set<Supply>();
+    public DbSet<SupplyTransaction> SupplyTransactions => Set<SupplyTransaction>();
+    public DbSet<FinancialTransaction> FinancialTransactions => Set<FinancialTransaction>();
+    public DbSet<YearPlan> YearPlans => Set<YearPlan>();
+    public DbSet<Reminder> Reminders => Set<Reminder>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Global soft-delete filter on every BaseEntity subclass
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            if (typeof(BaseEntity).IsAssignableFrom(entityType.ClrType))
+            {
+                var parameter = Expression.Parameter(entityType.ClrType, "e");
+                var body = Expression.Equal(
+                    Expression.Property(parameter, nameof(BaseEntity.IsDeleted)),
+                    Expression.Constant(false));
+                modelBuilder.Entity(entityType.ClrType)
+                    .HasQueryFilter(Expression.Lambda(body, parameter));
+            }
+        }
+
+        // Relationships that need explicit configuration
+        modelBuilder.Entity<Student>()
+            .HasOne(s => s.Classroom)
+            .WithMany(c => c.Students)
+            .HasForeignKey(s => s.ClassroomId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Classroom>()
+            .HasOne(c => c.Teacher)
+            .WithMany(s => s.Classrooms)
+            .HasForeignKey(c => c.TeacherId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<FinancialTransaction>()
+            .HasOne(f => f.Student)
+            .WithMany()
+            .HasForeignKey(f => f.StudentId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<FinancialTransaction>()
+            .HasOne(f => f.Staff)
+            .WithMany()
+            .HasForeignKey(f => f.StaffId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<YearPlan>()
+            .HasOne(y => y.ResponsibleStaff)
+            .WithMany(s => s.YearPlans)
+            .HasForeignKey(y => y.ResponsibleStaffId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Reminder>()
+            .HasOne(r => r.AssignedStaff)
+            .WithMany()
+            .HasForeignKey(r => r.AssignedStaffId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Unique indexes that express real business rules
+        modelBuilder.Entity<Attendance>()
+            .HasIndex(a => new { a.StudentId, a.Date })
+            .IsUnique();
+
+        modelBuilder.Entity<Enrollment>()
+            .HasIndex(e => new { e.StudentId, e.AcademicYearId })
+            .IsUnique();
+
+        // Composite index for report-card lookups
+        modelBuilder.Entity<Grade>()
+            .HasIndex(g => new { g.StudentId, g.Subject, g.Term });
+    }
+}
