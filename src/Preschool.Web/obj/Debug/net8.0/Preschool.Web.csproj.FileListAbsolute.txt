@@ -36,3 +36,4 @@ C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System
 C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Web\obj\Debug\net8.0\Preschool.Web.pdb
 C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Web\obj\Debug\net8.0\Preschool.Web.genruntimeconfig.cache
 C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Web\obj\Debug\net8.0\ref\Preschool.Web.dll
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Web\obj\Debug\net8.0\Preschool.Web.sourcelink.json

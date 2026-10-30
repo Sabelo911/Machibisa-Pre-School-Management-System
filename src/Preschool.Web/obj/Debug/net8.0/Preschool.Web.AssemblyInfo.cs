@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Preschool.Web")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+777ac248affea2b89d4d1996dfd8748cd778e423")]
 [assembly: System.Reflection.AssemblyProductAttribute("Preschool.Web")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Preschool.Web")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
