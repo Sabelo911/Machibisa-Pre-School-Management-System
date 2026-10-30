@@ -1,0 +1,71 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "Preschool.Web/1.0.0": {
+        "dependencies": {
+          "Preschool.Infrastructure": "1.0.0"
+        },
+        "runtime": {
+          "Preschool.Web.dll": {}
+        }
+      },
+      "Preschool.Application/1.0.0": {
+        "dependencies": {
+          "Preschool.Core": "1.0.0"
+        },
+        "runtime": {
+          "Preschool.Application.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Preschool.Core/1.0.0": {
+        "runtime": {
+          "Preschool.Core.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Preschool.Infrastructure/1.0.0": {
+        "dependencies": {
+          "Preschool.Application": "1.0.0"
+        },
+        "runtime": {
+          "Preschool.Infrastructure.dll": {
+            "assemblyVersion": "1.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Preschool.Web/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Preschool.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Preschool.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Preschool.Infrastructure/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

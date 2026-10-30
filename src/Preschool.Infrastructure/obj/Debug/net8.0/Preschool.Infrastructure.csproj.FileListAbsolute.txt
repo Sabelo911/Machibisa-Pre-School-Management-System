@@ -1,0 +1,17 @@
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\bin\Debug\net8.0\Preschool.Infrastructure.deps.json
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\bin\Debug\net8.0\Preschool.Infrastructure.dll
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\bin\Debug\net8.0\Preschool.Infrastructure.pdb
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\bin\Debug\net8.0\Preschool.Application.dll
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\bin\Debug\net8.0\Preschool.Core.dll
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\bin\Debug\net8.0\Preschool.Application.pdb
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\bin\Debug\net8.0\Preschool.Core.pdb
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschool.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschool.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschool.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschool.Infrastructure.AssemblyInfo.cs
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschool.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschoo.63E2F1A2.Up2Date
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschool.Infrastructure.dll
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\refint\Preschool.Infrastructure.dll
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\Preschool.Infrastructure.pdb
+C:\Users\Lenovo ThinkPad\Documents\GitHub\Machibisa Pre School Management System\src\Preschool.Infrastructure\obj\Debug\net8.0\ref\Preschool.Infrastructure.dll
