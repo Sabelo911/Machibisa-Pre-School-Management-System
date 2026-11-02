@@ -1,11 +1,13 @@
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Preschool.Core.Common;
 using Preschool.Core.Entities;
+using Preschool.Infrastructure.Identity;
 
 namespace Preschool.Infrastructure.Data;
 
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -91,5 +93,24 @@ public class AppDbContext : DbContext
         // Composite index for report-card lookups
         modelBuilder.Entity<Grade>()
             .HasIndex(g => new { g.StudentId, g.Subject, g.Term });
+
+        // Decimal precision — money vs. score have different needs
+        modelBuilder.Entity<Staff>()
+            .Property(s => s.Salary).HasPrecision(18, 2);
+
+        modelBuilder.Entity<Enrollment>()
+            .Property(e => e.TuitionFee).HasPrecision(18, 2);
+
+        modelBuilder.Entity<FinancialTransaction>()
+            .Property(f => f.Amount).HasPrecision(18, 2);
+
+        modelBuilder.Entity<Supply>()
+            .Property(s => s.UnitCost).HasPrecision(18, 4);
+
+        modelBuilder.Entity<SupplyTransaction>()
+            .Property(s => s.UnitCost).HasPrecision(18, 4);
+
+        modelBuilder.Entity<Grade>()
+            .Property(g => g.Score).HasPrecision(5, 2);
     }
 }
