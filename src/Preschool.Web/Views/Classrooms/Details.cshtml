@@ -1,0 +1,59 @@
+@model Preschool.Application.DTOs.Classrooms.ClassroomDto
+@{
+    ViewData["Title"] = $"Classroom - {Model.Name}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.Name</h2>
+        <p class="text-muted mb-0">@Model.AgeGroup</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Age group</dt>
+            <dd class="col-sm-9">@Model.AgeGroup</dd>
+
+            <dt class="col-sm-3">Teacher</dt>
+            <dd class="col-sm-9">
+                @if (string.IsNullOrEmpty(Model.TeacherName))
+                {
+                    <span class="text-muted">Unassigned</span>
+                }
+                else
+                {
+                    @Model.TeacherName
+                }
+            </dd>
+
+            <dt class="col-sm-3">Enrollment</dt>
+            <dd class="col-sm-9">
+                @{
+                    var overCapacity = Model.StudentCount > Model.Capacity;
+                }
+                <span class="@(overCapacity ? "text-danger fw-bold" : "")">
+                    @Model.StudentCount / @Model.Capacity
+                </span>
+                @if (overCapacity)
+                {
+                    <span class="text-danger small ms-2">(over capacity)</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="mt-3 d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline"
+              onsubmit="return confirm('Delete this classroom? Classrooms with students cannot be deleted.');">
+            <button type="submit" class="btn btn-outline-danger">Delete</button>
+        </form>
+    </div>
+}

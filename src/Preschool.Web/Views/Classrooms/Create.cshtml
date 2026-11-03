@@ -1,0 +1,56 @@
+@model Preschool.Web.Models.Classrooms.CreateClassroomViewModel
+@{
+    ViewData["Title"] = "New classroom";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">New classroom</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Classroom.Name" class="form-label"></label>
+                    <input asp-for="Classroom.Name" class="form-control" placeholder="e.g. Sunflowers" />
+                    <span asp-validation-for="Classroom.Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Classroom.AgeGroup" class="form-label"></label>
+                    <input asp-for="Classroom.AgeGroup" class="form-control" placeholder="e.g. 3-4 years" />
+                    <span asp-validation-for="Classroom.AgeGroup" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Classroom.Capacity" class="form-label"></label>
+                    <input asp-for="Classroom.Capacity" type="number" min="1" max="200" class="form-control" />
+                    <span asp-validation-for="Classroom.Capacity" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Classroom.TeacherId" class="form-label">Teacher</label>
+                    <select asp-for="Classroom.TeacherId" class="form-select">
+                        <option value="">— Unassigned —</option>
+                        @foreach (var t in Model.AvailableTeachers)
+                        {
+                            <option value="@t.Id">@t.FullName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Classroom.TeacherId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
