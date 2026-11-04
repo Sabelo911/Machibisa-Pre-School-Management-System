@@ -469,36 +469,34 @@ namespace Preschool.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FullName")
+                    b.Property<bool>("HasWhatsApp")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IdNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsPrimaryContact")
-                        .HasColumnType("bit");
-
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Relationship")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("StudentId")
-                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasFilter("[Email] IS NOT NULL AND [Email] <> ''");
 
                     b.ToTable("Guardians");
                 });
@@ -654,6 +652,45 @@ namespace Preschool.Infrastructure.Migrations
                     b.HasIndex("ClassroomId");
 
                     b.ToTable("Students");
+                });
+
+            modelBuilder.Entity("Preschool.Core.Entities.StudentGuardian", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("GuardianId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RelationshipToStudent")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuardianId");
+
+                    b.HasIndex("StudentId", "GuardianId")
+                        .IsUnique();
+
+                    b.ToTable("StudentGuardians");
                 });
 
             modelBuilder.Entity("Preschool.Core.Entities.Supply", b =>
@@ -1002,17 +1039,6 @@ namespace Preschool.Infrastructure.Migrations
                     b.Navigation("Student");
                 });
 
-            modelBuilder.Entity("Preschool.Core.Entities.Guardian", b =>
-                {
-                    b.HasOne("Preschool.Core.Entities.Student", "Student")
-                        .WithMany("Guardians")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Student");
-                });
-
             modelBuilder.Entity("Preschool.Core.Entities.Reminder", b =>
                 {
                     b.HasOne("Preschool.Core.Entities.Staff", "AssignedStaff")
@@ -1038,6 +1064,25 @@ namespace Preschool.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Classroom");
+                });
+
+            modelBuilder.Entity("Preschool.Core.Entities.StudentGuardian", b =>
+                {
+                    b.HasOne("Preschool.Core.Entities.Guardian", "Guardian")
+                        .WithMany("StudentLinks")
+                        .HasForeignKey("GuardianId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Preschool.Core.Entities.Student", "Student")
+                        .WithMany("GuardianLinks")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guardian");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Preschool.Core.Entities.SupplyTransaction", b =>
@@ -1081,6 +1126,11 @@ namespace Preschool.Infrastructure.Migrations
                     b.Navigation("Students");
                 });
 
+            modelBuilder.Entity("Preschool.Core.Entities.Guardian", b =>
+                {
+                    b.Navigation("StudentLinks");
+                });
+
             modelBuilder.Entity("Preschool.Core.Entities.Staff", b =>
                 {
                     b.Navigation("Classrooms");
@@ -1098,7 +1148,7 @@ namespace Preschool.Infrastructure.Migrations
 
                     b.Navigation("Grades");
 
-                    b.Navigation("Guardians");
+                    b.Navigation("GuardianLinks");
                 });
 
             modelBuilder.Entity("Preschool.Core.Entities.Supply", b =>

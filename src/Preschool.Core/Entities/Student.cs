@@ -13,8 +13,7 @@ public class Student : BaseEntity
     public string? MedicalNotes { get; set; }
     public int ClassroomId { get; set; }
     public Classroom Classroom { get; set; } = null!;
-
-    public ICollection<Guardian> Guardians { get; set; } = new List<Guardian>();
+    public ICollection<StudentGuardian> GuardianLinks { get; set; } = new List<StudentGuardian>();
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
     public ICollection<Grade> Grades { get; set; } = new List<Grade>();
     public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();

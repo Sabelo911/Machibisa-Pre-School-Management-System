@@ -12,7 +12,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Student> Students => Set<Student>();
+    
     public DbSet<Guardian> Guardians => Set<Guardian>();
+    public DbSet<StudentGuardian> StudentGuardians => Set<StudentGuardian>();
     public DbSet<Staff> Staff => Set<Staff>();
     public DbSet<Classroom> Classrooms => Set<Classroom>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
@@ -112,5 +114,28 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
         modelBuilder.Entity<Grade>()
             .Property(g => g.Score).HasPrecision(5, 2);
+
+                    // Student <-> Guardian (many-to-many via StudentGuardian)
+        modelBuilder.Entity<StudentGuardian>()
+            .HasIndex(sg => new { sg.StudentId, sg.GuardianId })
+            .IsUnique();
+
+        modelBuilder.Entity<StudentGuardian>()
+            .HasOne(sg => sg.Student)
+            .WithMany(s => s.GuardianLinks)
+            .HasForeignKey(sg => sg.StudentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<StudentGuardian>()
+            .HasOne(sg => sg.Guardian)
+            .WithMany(g => g.StudentLinks)
+            .HasForeignKey(sg => sg.GuardianId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Guardian email unique when present (SQL Server filtered index)
+        modelBuilder.Entity<Guardian>()
+            .HasIndex(g => g.Email)
+            .IsUnique()
+            .HasFilter("[Email] IS NOT NULL AND [Email] <> ''");
     }
 }

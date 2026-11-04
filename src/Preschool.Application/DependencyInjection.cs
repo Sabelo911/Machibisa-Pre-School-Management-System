@@ -10,6 +10,7 @@ public static class DependencyInjection
         services.AddScoped<IStaffService, StaffService>();
         services.AddScoped<IClassroomService, ClassroomService>();
         services.AddScoped<IAcademicYearService, AcademicYearService>();
+        services.AddScoped<IStudentService, StudentService>();
         return services;
     }
 }
