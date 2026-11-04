@@ -1,0 +1,115 @@
+@model Preschool.Web.Models.Guardians.GuardianIndexViewModel
+@{
+    ViewData["Title"] = $"Guardians of {Model.Student.FullName}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Guardians</h2>
+        <p class="text-muted mb-0">
+            For <a asp-controller="Students" asp-action="Details" asp-route-id="@Model.Student.Id">
+                @Model.Student.FullName
+            </a>
+            · @Model.Student.ClassroomName
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="All" class="btn btn-outline-secondary">All guardians</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Link" asp-route-studentId="@Model.Student.Id" class="btn btn-outline-primary">Link existing</a>
+            <a asp-action="Create" asp-route-studentId="@Model.Student.Id" class="btn btn-primary">+ Add guardian</a>
+        }
+    </div>
+</div>
+
+@if (Model.Guardians.Count == 0)
+{
+    <div class="alert alert-warning">
+        <strong>No guardians on file for this student.</strong>
+        Add a new guardian or link an existing one to complete the application.
+    </div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Relationship</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Primary</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var g in Model.Guardians)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@g.GuardianId">@g.GuardianFullName</a>
+                    </td>
+                    <td>
+                        @if (string.IsNullOrEmpty(g.RelationshipToStudent))
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                        else
+                        {
+                            @g.RelationshipToStudent
+                        }
+                    </td>
+                    <td>
+                        @g.GuardianPhoneNumber
+                        @if (g.GuardianHasWhatsApp)
+                        {
+                            <span class="badge bg-success ms-1" title="WhatsApp">WA</span>
+                        }
+                    </td>
+                    <td>
+                        @if (string.IsNullOrEmpty(g.GuardianEmail))
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                        else
+                        {
+                            @g.GuardianEmail
+                        }
+                    </td>
+                    <td>
+                        @if (g.IsPrimary)
+                        {
+                            <span class="badge bg-primary">Primary</span>
+                        }
+                        else if (User.IsInRole("Admin"))
+                        {
+                            <form asp-action="SetPrimary" method="post" class="d-inline">
+                                <input type="hidden" name="linkId" value="@g.LinkId" />
+                                <input type="hidden" name="studentId" value="@Model.Student.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Make primary</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@g.GuardianId" class="btn btn-sm btn-outline-secondary">View</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@g.GuardianId" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="Unlink" method="post" class="d-inline"
+                                  onsubmit="return confirm('Unlink this guardian from the student? The guardian record itself is kept.');">
+                                <input type="hidden" name="linkId" value="@g.LinkId" />
+                                <input type="hidden" name="studentId" value="@Model.Student.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Unlink</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

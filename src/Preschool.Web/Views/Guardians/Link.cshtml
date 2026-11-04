@@ -1,0 +1,78 @@
+@model Preschool.Web.Models.Guardians.LinkGuardianViewModel
+@{
+    ViewData["Title"] = "Link guardian to student";
+    var allGuardians = ViewBag.AllGuardians as IReadOnlyList<Preschool.Application.DTOs.Guardians.GuardianDto>
+                       ?? Array.Empty<Preschool.Application.DTOs.Guardians.GuardianDto>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Link existing guardian</h2>
+        @if (Model.Student is not null)
+        {
+            <p class="text-muted mb-0">
+                To <a asp-controller="Students" asp-action="Details" asp-route-id="@Model.Student.Id">
+                    @Model.Student.FullName
+                </a>
+                · @Model.Student.ClassroomName
+            </p>
+        }
+    </div>
+    <a asp-action="Index" asp-route-studentId="@Model.StudentId" class="btn btn-outline-secondary">Back</a>
+</div>
+
+@if (allGuardians.Count == 0)
+{
+    <div class="alert alert-warning">
+        No guardians in the system yet. Use <strong>+ Add guardian</strong> to create one instead.
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Link" method="post">
+                <input type="hidden" asp-for="StudentId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label asp-for="GuardianId" class="form-label">Guardian</label>
+                        <select asp-for="GuardianId" class="form-select">
+                            <option value="0">— Select guardian —</option>
+                            @foreach (var g in allGuardians)
+                            {
+                                <option value="@g.Id">
+                                    @g.FullName (@g.PhoneNumber, @g.StudentCount child(ren))
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="GuardianId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="RelationshipToStudent" class="form-label">Relationship</label>
+                        <input asp-for="RelationshipToStudent" class="form-control"
+                               placeholder="e.g. Mother, Father, Guardian, Uncle" />
+                        <span asp-validation-for="RelationshipToStudent" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check">
+                            <input asp-for="IsPrimary" class="form-check-input" />
+                            <label asp-for="IsPrimary" class="form-check-label">Primary contact</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Link guardian</button>
+                    <a asp-action="Index" asp-route-studentId="@Model.StudentId" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

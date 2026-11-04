@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Preschool.Application.DTOs.Students;
 using Preschool.Application.Services;
 using Preschool.Infrastructure.Identity;
@@ -136,13 +137,16 @@ public class StudentsController : Controller
 
         try
         {
-            await _studentService.UpdateAsync(vm.Student);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            await _studentService.UpdateAsync(vm.Student, userId);
             TempData["Info"] = "Student updated.";
             return RedirectToAction(nameof(Details), new { id });
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException ex)
         {
-            return NotFound();
+            ModelState.AddModelError(string.Empty, ex.Message);
+            vm.ClassroomOptions = await _classroomService.GetAllAsync();
+            return View(vm);
         }
     }
 

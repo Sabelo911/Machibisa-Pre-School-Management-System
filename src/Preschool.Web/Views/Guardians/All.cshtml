@@ -1,0 +1,91 @@
+@model Preschool.Web.Models.Guardians.GuardianListViewModel
+@{
+    ViewData["Title"] = "All guardians";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">All guardians</h2>
+</div>
+
+<form method="get" asp-action="All" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="search" value="@Model.Search" class="form-control"
+               placeholder="Search by name or phone" />
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+        <a asp-action="All" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-secondary">
+        @if (string.IsNullOrEmpty(Model.Search))
+        {
+            <text>No guardians registered yet.</text>
+        }
+        else
+        {
+            <text>No guardians match "@Model.Search".</text>
+        }
+    </div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Children</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var g in Model.Items)
+            {
+                <tr>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@g.Id">@g.FullName</a>
+                    </td>
+                    <td>
+                        @g.PhoneNumber
+                        @if (g.HasWhatsApp)
+                        {
+                            <span class="badge bg-success ms-1" title="WhatsApp">WA</span>
+                        }
+                    </td>
+                    <td>
+                        @if (string.IsNullOrEmpty(g.Email))
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                        else
+                        {
+                            @g.Email
+                        }
+                    </td>
+                    <td>
+                        @if (g.StudentCount == 0)
+                        {
+                            <span class="text-muted">None</span>
+                        }
+                        else
+                        {
+                            @g.StudentCount
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@g.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

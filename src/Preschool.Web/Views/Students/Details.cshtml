@@ -52,6 +52,22 @@
                     <dt class="col-sm-3">Last name</dt>
                     <dd class="col-sm-9">@Model.LastName</dd>
 
+                    <dt class="col-sm-3">Birth certificate #</dt>
+                    <dd class="col-sm-9">
+                        @if (string.IsNullOrEmpty(Model.BirthCertificateNumber) ||
+                             Model.BirthCertificateNumber.StartsWith("LEGACY-"))
+                        {
+                            <span class="text-warning">
+                                @Model.BirthCertificateNumber
+                                <small>(placeholder — please update)</small>
+                            </span>
+                        }
+                        else
+                        {
+                            @Model.BirthCertificateNumber
+                        }
+                    </dd>
+
                     <dt class="col-sm-3">Date of birth</dt>
                     <dd class="col-sm-9">
                                               @Model.DateOfBirth.ToString("yyyy-MM-dd")

@@ -480,7 +480,8 @@ namespace Preschool.Infrastructure.Migrations
 
                     b.Property<string>("IdNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -498,7 +499,49 @@ namespace Preschool.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("[Email] IS NOT NULL AND [Email] <> ''");
 
+                    b.HasIndex("IdNumber")
+                        .IsUnique();
+
                     b.ToTable("Guardians");
+                });
+
+            modelBuilder.Entity("Preschool.Core.Entities.IdNumberChangeLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangedByUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NewValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OldValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IdNumberChangeLogs");
                 });
 
             modelBuilder.Entity("Preschool.Core.Entities.Reminder", b =>
@@ -615,6 +658,11 @@ namespace Preschool.Infrastructure.Migrations
                     b.Property<string>("Allergies")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("BirthCertificateNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int>("ClassroomId")
                         .HasColumnType("int");
 
@@ -648,6 +696,9 @@ namespace Preschool.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BirthCertificateNumber")
+                        .IsUnique();
 
                     b.HasIndex("ClassroomId");
 
@@ -688,7 +739,8 @@ namespace Preschool.Infrastructure.Migrations
                     b.HasIndex("GuardianId");
 
                     b.HasIndex("StudentId", "GuardianId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("StudentGuardians");
                 });

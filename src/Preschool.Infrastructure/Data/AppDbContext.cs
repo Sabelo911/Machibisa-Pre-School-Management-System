@@ -27,7 +27,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<FinancialTransaction> FinancialTransactions => Set<FinancialTransaction>();
     public DbSet<YearPlan> YearPlans => Set<YearPlan>();
     public DbSet<Reminder> Reminders => Set<Reminder>();
-
+    public DbSet<IdNumberChangeLog> IdNumberChangeLogs => Set<IdNumberChangeLog>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -118,7 +118,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                     // Student <-> Guardian (many-to-many via StudentGuardian)
         modelBuilder.Entity<StudentGuardian>()
             .HasIndex(sg => new { sg.StudentId, sg.GuardianId })
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("[IsDeleted] = 0");
 
         modelBuilder.Entity<StudentGuardian>()
             .HasOne(sg => sg.Student)
@@ -137,5 +138,21 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .HasIndex(g => g.Email)
             .IsUnique()
             .HasFilter("[Email] IS NOT NULL AND [Email] <> ''");
+        
+                modelBuilder.Entity<Guardian>()
+            .Property(g => g.IdNumber)
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Guardian>()
+            .HasIndex(g => g.IdNumber)
+            .IsUnique();
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.BirthCertificateNumber)
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Student>()
+            .HasIndex(s => s.BirthCertificateNumber)
+            .IsUnique();
     }
 }

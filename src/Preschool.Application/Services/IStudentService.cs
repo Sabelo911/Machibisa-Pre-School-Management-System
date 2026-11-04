@@ -13,7 +13,7 @@ public interface IStudentService
 
     Task<int> CreateAsync(CreateStudentDto dto);
 
-    Task UpdateAsync(UpdateStudentDto dto);
+    Task UpdateAsync(UpdateStudentDto dto, string? changedByUserId);
 
     Task DeleteAsync(int id);
 

@@ -8,8 +8,15 @@ namespace Preschool.Application.Services;
 public class StudentService : IStudentService
 {
     private readonly IGenericRepository<Student> _repo;
+    private readonly IGenericRepository<IdNumberChangeLog> _auditRepo;
 
-    public StudentService(IGenericRepository<Student> repo) => _repo = repo;
+    public StudentService(
+        IGenericRepository<Student> repo,
+        IGenericRepository<IdNumberChangeLog> auditRepo)
+    {
+        _repo = repo;
+        _auditRepo = auditRepo;
+    }
 
     public async Task<(IReadOnlyList<StudentDto> Items, int TotalCount)> GetPagedAsync(
         int page, int pageSize, string? search, int? classroomId, bool? incompleteOnly)
@@ -45,6 +52,7 @@ public class StudentService : IStudentService
                 Id = x.Id,
                 FirstName = x.FirstName,
                 LastName = x.LastName,
+                BirthCertificateNumber = x.BirthCertificateNumber,
                 DateOfBirth = x.DateOfBirth,
                 Gender = x.Gender,
                 PhotoUrl = x.PhotoUrl,
@@ -68,6 +76,7 @@ public class StudentService : IStudentService
                 Id = x.Id,
                 FirstName = x.FirstName,
                 LastName = x.LastName,
+                BirthCertificateNumber = x.BirthCertificateNumber,
                 DateOfBirth = x.DateOfBirth,
                 Gender = x.Gender,
                 PhotoUrl = x.PhotoUrl,
@@ -91,6 +100,7 @@ public class StudentService : IStudentService
                 Id = x.Id,
                 FirstName = x.FirstName,
                 LastName = x.LastName,
+                BirthCertificateNumber = x.BirthCertificateNumber,
                 DateOfBirth = x.DateOfBirth,
                 Gender = x.Gender,
                 PhotoUrl = x.PhotoUrl,
@@ -105,10 +115,13 @@ public class StudentService : IStudentService
 
     public async Task<int> CreateAsync(CreateStudentDto dto)
     {
+        await EnsureBirthCertificateNumberNotTakenAsync(dto.BirthCertificateNumber, ignoreStudentId: null);
+
         var entity = new Student
         {
             FirstName = dto.FirstName.Trim(),
             LastName = dto.LastName.Trim(),
+            BirthCertificateNumber = dto.BirthCertificateNumber.Trim(),
             DateOfBirth = dto.DateOfBirth.Date,
             Gender = dto.Gender?.Trim(),
             Allergies = dto.Allergies?.Trim(),
@@ -120,13 +133,22 @@ public class StudentService : IStudentService
         return created.Id;
     }
 
-    public async Task UpdateAsync(UpdateStudentDto dto)
+    public async Task UpdateAsync(UpdateStudentDto dto, string? changedByUserId)
     {
         var entity = await _repo.GetByIdAsync(dto.Id)
             ?? throw new InvalidOperationException($"Student {dto.Id} not found.");
 
+        var newCertNumber = dto.BirthCertificateNumber.Trim();
+        var oldCertNumber = entity.BirthCertificateNumber;
+
+        if (!string.Equals(newCertNumber, oldCertNumber, StringComparison.Ordinal))
+        {
+            await EnsureBirthCertificateNumberNotTakenAsync(newCertNumber, ignoreStudentId: dto.Id);
+        }
+
         entity.FirstName = dto.FirstName.Trim();
         entity.LastName = dto.LastName.Trim();
+        entity.BirthCertificateNumber = newCertNumber;
         entity.DateOfBirth = dto.DateOfBirth.Date;
         entity.Gender = dto.Gender?.Trim();
         entity.Allergies = dto.Allergies?.Trim();
@@ -134,6 +156,19 @@ public class StudentService : IStudentService
         entity.ClassroomId = dto.ClassroomId;
 
         await _repo.UpdateAsync(entity);
+
+        // Audit trail — only when the certificate number actually changed
+        if (!string.Equals(newCertNumber, oldCertNumber, StringComparison.Ordinal))
+        {
+            await _auditRepo.AddAsync(new IdNumberChangeLog
+            {
+                EntityType = "Student",
+                EntityId = entity.Id,
+                OldValue = oldCertNumber,
+                NewValue = newCertNumber,
+                ChangedByUserId = changedByUserId
+            });
+        }
     }
 
     public async Task DeleteAsync(int id)
@@ -148,5 +183,22 @@ public class StudentService : IStudentService
 
         entity.PhotoUrl = photoUrl;
         await _repo.UpdateAsync(entity);
+    }
+
+    private async Task EnsureBirthCertificateNumberNotTakenAsync(string certNumber, int? ignoreStudentId)
+    {
+        if (string.IsNullOrWhiteSpace(certNumber)) return;
+
+        var normalized = certNumber.Trim().ToLowerInvariant();
+
+        var clash = await _repo.Query()
+            .IgnoreQueryFilters()  // soft-deleted students still own their cert number
+            .Where(s => s.BirthCertificateNumber.ToLower() == normalized
+                     && (ignoreStudentId == null || s.Id != ignoreStudentId))
+            .AnyAsync();
+
+        if (clash)
+            throw new InvalidOperationException(
+                "A student with this birth certificate number already exists (possibly archived).");
     }
 }

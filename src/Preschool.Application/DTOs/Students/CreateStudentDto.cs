@@ -10,6 +10,10 @@ public class CreateStudentDto
     [Required, StringLength(100)]
     public string LastName { get; set; } = string.Empty;
 
+    [Required, StringLength(50)]
+    [Display(Name = "Birth certificate number")]
+    public string BirthCertificateNumber { get; set; } = string.Empty;
+
     [Required, DataType(DataType.Date)]
     public DateTime DateOfBirth { get; set; } = DateTime.UtcNow.Date.AddYears(-3);
 
