@@ -34,7 +34,8 @@
                 </div>
                 <div class="col-md-4">
                     <label asp-for="Guardian.IdNumber" class="form-label"></label>
-                    <input asp-for="Guardian.IdNumber" class="form-control" />
+                    <input asp-for="Guardian.IdNumber" class="form-control"
+                           maxlength="13" inputmode="numeric" placeholder="13-digit number" />
                     <span asp-validation-for="Guardian.IdNumber" class="text-danger small"></span>
                 </div>
 

@@ -28,7 +28,8 @@
 
                 <div class="col-md-12">
                     <label asp-for="Student.BirthCertificateNumber" class="form-label"></label>
-                    <input asp-for="Student.BirthCertificateNumber" class="form-control" />
+                    <input asp-for="Student.BirthCertificateNumber" class="form-control"
+                           maxlength="13" inputmode="numeric" />
                     <span asp-validation-for="Student.BirthCertificateNumber" class="text-danger small"></span>
                 </div>
 

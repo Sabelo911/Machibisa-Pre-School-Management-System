@@ -12,8 +12,8 @@ public class UpdateStudentDto
     [Required, StringLength(100)]
     public string LastName { get; set; } = string.Empty;
 
-    [Required, StringLength(50)]
-    [Display(Name = "Birth certificate number")]
+    [Required, StringLength(13, MinimumLength = 13)]
+    [RegularExpression(@"^[0-9]{13}$", ErrorMessage = "Birth certificate number must be exactly 13 digits.")]    [Display(Name = "Birth certificate number")]
     public string BirthCertificateNumber { get; set; } = string.Empty;
 
     [Required, DataType(DataType.Date)]

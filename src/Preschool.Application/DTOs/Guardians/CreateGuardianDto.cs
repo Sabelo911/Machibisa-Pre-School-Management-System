@@ -7,7 +7,8 @@ public class CreateGuardianDto
     [Required, StringLength(100)]
     public string FullName { get; set; } = string.Empty;
 
-    [Required, StringLength(20)]
+    [Required, StringLength(13, MinimumLength = 13)]
+    [RegularExpression(@"^[0-9]{13}$", ErrorMessage = "ID number must be exactly 13 digits.")]    [Display(Name = "ID number")]
     public string IdNumber { get; set; } = string.Empty;
 
     [Required, Phone, StringLength(30)]
