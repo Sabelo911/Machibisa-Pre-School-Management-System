@@ -28,6 +28,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<YearPlan> YearPlans => Set<YearPlan>();
     public DbSet<Reminder> Reminders => Set<Reminder>();
     public DbSet<IdNumberChangeLog> IdNumberChangeLogs => Set<IdNumberChangeLog>();
+    public DbSet<StudentDocument> StudentDocuments => Set<StudentDocument>();
+    public DbSet<GuardianDocument> GuardianDocuments => Set<GuardianDocument>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -154,5 +156,25 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Student>()
             .HasIndex(s => s.BirthCertificateNumber)
             .IsUnique();
+        
+                // Student documents — cascade with parent, composite index for checklist
+        modelBuilder.Entity<StudentDocument>()
+            .HasOne(d => d.Student)
+            .WithMany()
+            .HasForeignKey(d => d.StudentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<StudentDocument>()
+            .HasIndex(d => new { d.StudentId, d.DocumentType });
+
+        // Guardian documents — cascade with parent, composite index for checklist
+        modelBuilder.Entity<GuardianDocument>()
+            .HasOne(d => d.Guardian)
+            .WithMany()
+            .HasForeignKey(d => d.GuardianId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<GuardianDocument>()
+            .HasIndex(d => new { d.GuardianId, d.DocumentType });
     }
 }

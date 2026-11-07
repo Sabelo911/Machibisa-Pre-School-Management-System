@@ -4,6 +4,8 @@ using Preschool.Core.Interfaces;
 using Preschool.Infrastructure.Data;
 using Preschool.Infrastructure.Identity;
 using Preschool.Infrastructure.Repositories;
+using Preschool.Application.Common;
+using Preschool.Infrastructure.Storage;
 using Serilog;
 using Preschool.Web.Identity;
 using Preschool.Application;
@@ -42,6 +44,22 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, AppUserClaimsPrincipalFactory>();
 // Repositories
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+// Infrastructure: file storage
+builder.Services.AddSingleton<IDocumentStorage>(sp =>
+{
+    var env = sp.GetRequiredService<IWebHostEnvironment>();
+    var uploadsRoot = Path.Combine(env.WebRootPath, "uploads");
+    return new LocalDocumentStorage(uploadsRoot);
+});
+
+// Infrastructure: file storage
+builder.Services.AddSingleton<IDocumentStorage>(sp =>
+{
+    var env = sp.GetRequiredService<IWebHostEnvironment>();
+    var uploadsRoot = Path.Combine(env.WebRootPath, "uploads");
+    return new LocalDocumentStorage(uploadsRoot);
+});
 
 // Application services
 builder.Services.AddApplicationServices();
