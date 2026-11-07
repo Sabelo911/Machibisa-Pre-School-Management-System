@@ -484,3 +484,5 @@ $RECYCLE.BIN/
 *.swp
 
 uploads/
+# User uploads (not source)
+src/Preschool.Web/wwwroot/uploads/
