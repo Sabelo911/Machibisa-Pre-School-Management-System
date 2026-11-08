@@ -93,9 +93,18 @@ public class StudentsController : Controller
             return View(vm);
         }
 
-        var id = await _studentService.CreateAsync(vm.Student);
-        TempData["Info"] = "Student created. Add guardian details next to complete the record.";
-        return RedirectToAction(nameof(Details), new { id });
+        try
+        {
+            var id = await _studentService.CreateAsync(vm.Student);
+            TempData["Info"] = "Student created. Add guardian details next to complete the record.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            vm.ClassroomOptions = await _classroomService.GetAllAsync();
+            return View(vm);
+        }
     }
 
     [Authorize(Roles = "Admin")]

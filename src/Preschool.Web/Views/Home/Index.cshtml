@@ -1,8 +1,187 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model Preschool.Application.DTOs.Dashboard.DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
+
+<div class="dashboard-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-0">Dashboard</h2>
+        <p class="text-muted mb-0 small">Overview of Machibisa Pre School</p>
+    </div>
+    <div class="date-badge">@DateTime.UtcNow.ToString("dddd, dd MMMM yyyy")</div>
+</div>
+
+@* ─── Stat cards row 1 ─── *@
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="card stat-card accent-primary">
+            <div class="card-body">
+                <div class="stat-label">Active students</div>
+                <div class="stat-value">@Model.Students.Total</div>
+                @if (Model.Students.Incomplete > 0)
+                {
+                    <a asp-controller="Students" asp-action="Index"
+                       asp-route-incompleteOnly="true"
+                       class="stat-meta text-decoration-none">
+                        ⚠ <span class="text-warning">@Model.Students.Incomplete incomplete</span>
+                    </a>
+                }
+                else if (Model.Students.Total > 0)
+                {
+                    <span class="stat-meta text-success">✓ All complete</span>
+                }
+                else
+                {
+                    <span class="stat-meta">No students yet</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card accent-success">
+            <div class="card-body">
+                <div class="stat-label">Guardians</div>
+                <div class="stat-value">@Model.GuardianCount</div>
+                <span class="stat-meta">on file</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card accent-info">
+            <div class="card-body">
+                <div class="stat-label">Classrooms</div>
+                <div class="stat-value">@Model.Classrooms.Total</div>
+                <div class="stat-meta">
+                    @Model.Classrooms.TotalStudents / @Model.Classrooms.TotalCapacity
+                    enrolled · @Model.Classrooms.UtilizationPercent%
+                </div>
+                @if (Model.Classrooms.Total > 0)
+                {
+                    <div class="utilization-bar">
+                        <div class="utilization-bar-fill"
+                             style="width: @(Math.Min(100, Model.Classrooms.UtilizationPercent))%"></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card accent-secondary">
+            <div class="card-body">
+                <div class="stat-label">Staff</div>
+                <div class="stat-value">@Model.Staff.Active</div>
+                @if (Model.Staff.Inactive > 0)
+                {
+                    <span class="stat-meta">+ @Model.Staff.Inactive inactive</span>
+                }
+                else
+                {
+                    <span class="stat-meta">active</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ─── Row 2 ─── *@
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card content-card">
+            <div class="card-body">
+                <div class="content-label">Current academic year</div>
+                @if (Model.CurrentAcademicYear != null)
+                {
+                    <div class="h4 mb-1 fw-semibold">@Model.CurrentAcademicYear.Name</div>
+                    <div class="small text-muted">
+                        @Model.CurrentAcademicYear.StartDate.ToString("dd MMM yyyy")
+                        –
+                        @Model.CurrentAcademicYear.EndDate.ToString("dd MMM yyyy")
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state mb-2">No active academic year.</div>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="AcademicYears" asp-action="Index" class="small">Set one up →</a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card content-card">
+            <div class="card-body">
+                <div class="content-label">Birthdays this week</div>
+                @if (Model.UpcomingBirthdays.Count == 0)
+                {
+                    <div class="empty-state">No birthdays in the next 7 days.</div>
+                }
+                else
+                {
+                    <ul class="birthday-list">
+                        @foreach (var b in Model.UpcomingBirthdays)
+                        {
+                            <li>
+                                <span class="birthday-day">@b.WeekdayName.Substring(0, 3)</span>
+                                <a asp-controller="Students" asp-action="Details" asp-route-id="@b.StudentId"
+                                   class="birthday-name">@b.FullName</a>
+                                <span class="birthday-age">turns @b.TurningAge</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card content-card">
+            <div class="card-body">
+                <div class="content-label">Recent students</div>
+                @if (Model.RecentStudents.Count == 0)
+                {
+                    <div class="empty-state mb-2">No students yet.</div>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Students" asp-action="Create" class="small">Add one →</a>
+                    }
+                }
+                else
+                {
+                    <ul class="recent-list">
+                        @foreach (var s in Model.RecentStudents)
+                        {
+                            <li>
+                                @if (!string.IsNullOrEmpty(s.PhotoUrl))
+                                {
+                                    <img src="@s.PhotoUrl" alt="@s.FullName" class="recent-avatar" />
+                                }
+                                else
+                                {
+                                    <span class="recent-avatar-placeholder">
+                                        @(s.FullName.Length > 0 ? s.FullName[0].ToString() : "?")
+                                    </span>
+                                }
+                                <a asp-controller="Students" asp-action="Details" asp-route-id="@s.Id"
+                                   class="recent-name">@s.FullName</a>
+                                @if (!s.HasGuardian)
+                                {
+                                    <span class="badge bg-warning text-dark">incomplete</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
 </div>
